@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Snehal Mane — AI Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#030712;--bg2:#0a0f1e;--bg3:#0f172a;--bg4:#1e293b;
+  --cyan:#22d3ee;--purple:#a78bfa;--green:#4ade80;--pink:#f472b6;--orange:#fb923c;
+  --text:#f1f5f9;--muted:#64748b;--muted2:#94a3b8;
+  --border:rgba(34,211,238,0.1);--border2:rgba(148,163,184,0.1);
+  --card:rgba(15,23,42,0.8);
+  --glow-cyan:0 0 30px rgba(34,211,238,0.15);
+  --glow-purple:0 0 30px rgba(167,139,250,0.15);
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;font-size:16px;line-height:1.7;overflow-x:hidden}
+
+/* CANVAS BG */
+#matrix-canvas{position:fixed;top:0;left:0;width:100%;height:100%;opacity:0.025;pointer-events:none;z-index:0}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;right:0;z-index:200;display:flex;align-items:center;justify-content:space-between;padding:1rem 3rem;background:rgba(3,7,18,0.85);backdrop-filter:blur(20px);border-bottom:0.5px solid var(--border)}
+.nav-logo{font-family:'Space Mono',monospace;font-size:0.85rem;color:var(--cyan);text-decoration:none;letter-spacing:0.1em}
+.nav-logo span{color:var(--purple)}
+.nav-links{display:flex;gap:2.5rem;list-style:none}
+.nav-links a{text-decoration:none;color:var(--muted2);font-size:0.8rem;font-family:'Space Mono',monospace;letter-spacing:0.05em;transition:color 0.2s;position:relative}
+.nav-links a::after{content:'';position:absolute;bottom:-4px;left:0;right:0;height:1px;background:var(--cyan);transform:scaleX(0);transition:transform 0.2s}
+.nav-links a:hover{color:var(--cyan)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav-cta{font-family:'Space Mono',monospace;font-size:0.75rem;padding:0.45rem 1rem;border:0.5px solid var(--cyan);border-radius:6px;color:var(--cyan);text-decoration:none;transition:all 0.2s}
+.nav-cta:hover{background:rgba(34,211,238,0.08)}
+
+/* HERO */
+#hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:6rem 3rem 4rem;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.hero-status{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(74,222,128,0.08);border:0.5px solid rgba(74,222,128,0.2);border-radius:100px;padding:0.3rem 0.9rem;font-size:0.72rem;font-family:'Space Mono',monospace;color:var(--green);letter-spacing:0.08em;margin-bottom:2rem}
+.hero-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;box-shadow:0 0 0 0 rgba(74,222,128,0.4)}50%{opacity:0.8;box-shadow:0 0 0 6px rgba(74,222,128,0)}}
+.hero-name{font-family:'Space Grotesk',sans-serif;font-size:clamp(3.5rem,9vw,7.5rem);font-weight:700;line-height:0.95;letter-spacing:-0.03em;margin-bottom:1.5rem}
+.hero-name .line1{display:block;color:var(--text)}
+.hero-name .line2{display:block;position:relative;color:transparent;-webkit-text-stroke:1px rgba(34,211,238,0.5)}
+.hero-name .line2 .fill{position:absolute;top:0;left:0;color:var(--cyan);-webkit-text-stroke:0;overflow:hidden;white-space:nowrap;width:0;animation:type-fill 1.5s 0.5s forwards}
+@keyframes type-fill{to{width:100%}}
+.hero-sub{font-size:1.1rem;color:var(--muted2);max-width:520px;margin-bottom:1rem;line-height:1.6}
+.hero-sub .hl{color:var(--purple);font-weight:500}
+.typewriter{font-family:'Space Mono',monospace;font-size:0.95rem;color:var(--cyan);margin-bottom:2.5rem;height:1.4em}
+.typewriter::after{content:'|';animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.hero-actions{display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:3rem}
+.btn-glow{text-decoration:none;font-family:'Space Grotesk',sans-serif;font-size:0.875rem;font-weight:600;padding:0.75rem 1.8rem;border-radius:8px;transition:all 0.25s;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:0.5rem}
+.btn-glow.primary{background:var(--cyan);color:#030712;box-shadow:0 0 20px rgba(34,211,238,0.3)}
+.btn-glow.primary:hover{box-shadow:0 0 35px rgba(34,211,238,0.5);transform:translateY(-2px)}
+.btn-glow.secondary{background:transparent;color:var(--text);border:0.5px solid var(--border2)}
+.btn-glow.secondary:hover{border-color:var(--purple);color:var(--purple);box-shadow:var(--glow-purple)}
+.hero-socials{display:flex;gap:1rem}
+.social-pill{text-decoration:none;font-family:'Space Mono',monospace;font-size:0.7rem;padding:0.3rem 0.8rem;border:0.5px solid var(--border2);border-radius:100px;color:var(--muted);transition:all 0.2s;letter-spacing:0.05em}
+.social-pill:hover{border-color:var(--cyan);color:var(--cyan)}
+.hero-grid-lines{position:absolute;right:0;top:50%;transform:translateY(-50%);width:45%;height:80%;opacity:0.04;pointer-events:none}
+
+/* SECTION */
+section{padding:5rem 3rem;max-width:1200px;margin:0 auto;position:relative;z-index:1}
+.sec-tag{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--cyan);letter-spacing:0.2em;text-transform:uppercase;margin-bottom:0.5rem;display:flex;align-items:center;gap:0.75rem}
+.sec-tag::before{content:'';width:24px;height:1px;background:var(--cyan)}
+.sec-h{font-family:'Space Grotesk',sans-serif;font-size:clamp(2rem,4vw,3rem);font-weight:700;letter-spacing:-0.02em;margin-bottom:3rem;line-height:1.1}
+.sec-h em{font-style:normal;background:linear-gradient(135deg,var(--cyan),var(--purple));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.full-divider{border:none;border-top:0.5px solid rgba(148,163,184,0.07);margin:0 3rem}
+
+/* ABOUT */
+.about-layout{display:grid;grid-template-columns:1fr 380px;gap:5rem;align-items:start}
+.about-p{color:var(--muted2);margin-bottom:1.1rem;font-size:0.95rem}
+.about-p strong{color:var(--text)}
+.about-p a{color:var(--cyan);text-decoration:none}
+.tag-cloud{display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.5rem}
+.tag{font-size:0.72rem;font-family:'Space Mono',monospace;padding:0.28rem 0.7rem;border-radius:100px;border:0.5px solid;transition:all 0.2s;cursor:default}
+.tag.c{border-color:rgba(34,211,238,0.3);color:var(--cyan);background:rgba(34,211,238,0.06)}
+.tag.p{border-color:rgba(167,139,250,0.3);color:var(--purple);background:rgba(167,139,250,0.06)}
+.tag.g{border-color:rgba(74,222,128,0.3);color:var(--green);background:rgba(74,222,128,0.06)}
+.tag:hover{transform:translateY(-1px)}
+.stats-panel{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem}
+.s-card{background:var(--card);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;text-align:center;position:relative;overflow:hidden;transition:border-color 0.3s}
+.s-card:hover{border-color:rgba(34,211,238,0.3)}
+.s-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--cyan),var(--purple));opacity:0;transition:opacity 0.3s}
+.s-card:hover::before{opacity:1}
+.s-num{font-family:'Space Grotesk',sans-serif;font-size:2rem;font-weight:700;color:var(--cyan);line-height:1}
+.s-lbl{font-size:0.72rem;color:var(--muted);margin-top:0.3rem;font-family:'Space Mono',monospace;letter-spacing:0.06em}
+
+/* SKILLS */
+.skills-layout{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.sk-card{background:var(--card);border:0.5px solid var(--border2);border-radius:14px;padding:1.5rem;transition:all 0.3s;position:relative;overflow:hidden}
+.sk-card::after{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent,rgba(34,211,238,0.03));opacity:0;transition:opacity 0.3s}
+.sk-card:hover{border-color:rgba(34,211,238,0.25);box-shadow:var(--glow-cyan);transform:translateY(-3px)}
+.sk-card:hover::after{opacity:1}
+.sk-head{display:flex;align-items:center;gap:0.6rem;margin-bottom:1rem}
+.sk-icon{font-size:1.3rem}
+.sk-title{font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:600;color:var(--cyan)}
+.sk-chips{display:flex;flex-wrap:wrap;gap:0.4rem}
+.sk-chip{font-size:0.68rem;font-family:'Space Mono',monospace;padding:0.22rem 0.55rem;background:rgba(30,41,59,0.8);border:0.5px solid var(--border2);border-radius:6px;color:var(--muted2);transition:all 0.15s}
+.sk-chip:hover{color:var(--text);border-color:var(--muted2)}
+
+/* GITHUB LIVE */
+.github-live{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.gh-card{background:var(--card);border:0.5px solid var(--border2);border-radius:14px;padding:1.5rem;transition:border-color 0.3s}
+.gh-card:hover{border-color:rgba(167,139,250,0.3)}
+.gh-card-title{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;margin-bottom:0.5rem;text-transform:uppercase}
+.gh-card-val{font-family:'Space Grotesk',sans-serif;font-size:1.6rem;font-weight:700;color:var(--purple)}
+.gh-card-sub{font-size:0.75rem;color:var(--muted);margin-top:0.2rem}
+.gh-imgs{display:flex;flex-direction:column;gap:1rem;background:var(--card);border:0.5px solid var(--border2);border-radius:14px;padding:1.5rem}
+.gh-imgs img{width:100%;border-radius:8px;opacity:0.9}
+.repo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:1rem}
+.repo-card{background:var(--card);border:0.5px solid var(--border2);border-radius:12px;padding:1.25rem;text-decoration:none;color:var(--text);display:block;transition:all 0.25s;position:relative}
+.repo-card::before{content:'';position:absolute;inset:0;border-radius:12px;background:linear-gradient(135deg,rgba(34,211,238,0.04),rgba(167,139,250,0.04));opacity:0;transition:opacity 0.3s}
+.repo-card:hover{border-color:rgba(34,211,238,0.3);transform:translateY(-3px);box-shadow:var(--glow-cyan)}
+.repo-card:hover::before{opacity:1}
+.repo-name{font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:600;color:var(--cyan);margin-bottom:0.4rem;display:flex;align-items:center;gap:0.5rem}
+.repo-name::before{content:'⌥';font-size:0.7rem;color:var(--muted)}
+.repo-desc{font-size:0.8rem;color:var(--muted2);margin-bottom:0.8rem;line-height:1.5}
+.repo-lang{font-size:0.68rem;font-family:'Space Mono',monospace;color:var(--muted);display:flex;align-items:center;gap:0.4rem}
+.lang-dot{width:8px;height:8px;border-radius:50%;background:var(--purple);display:inline-block}
+.lang-dot.py{background:#3b82f6}
+.lang-dot.html{background:#f97316}
+.lang-dot.js{background:#eab308}
+
+/* LEETCODE */
+.lc-layout{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:start}
+.lc-stat-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.75rem;margin-bottom:1.5rem}
+.lc-stat{background:var(--card);border:0.5px solid var(--border2);border-radius:10px;padding:1rem;text-align:center}
+.lc-stat-n{font-family:'Space Grotesk',sans-serif;font-size:1.4rem;font-weight:700}
+.lc-stat-l{font-size:0.7rem;font-family:'Space Mono',monospace;color:var(--muted);margin-top:0.2rem;text-transform:uppercase;letter-spacing:0.08em}
+.easy-c{color:#4ade80}.med-c{color:#fb923c}.hard-c{color:#f87171}
+.skill-bars{display:flex;flex-direction:column;gap:0.75rem}
+.skill-bar-item{display:flex;align-items:center;gap:0.75rem}
+.skill-bar-label{font-size:0.75rem;font-family:'Space Mono',monospace;color:var(--muted2);min-width:120px}
+.skill-bar-track{flex:1;height:4px;background:rgba(30,41,59,0.8);border-radius:100px;overflow:hidden}
+.skill-bar-fill{height:100%;border-radius:100px;background:linear-gradient(90deg,var(--cyan),var(--purple));transition:width 1s ease}
+.skill-bar-count{font-size:0.7rem;font-family:'Space Mono',monospace;color:var(--muted);min-width:20px;text-align:right}
+.lc-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(250,146,48,0.08);border:0.5px solid rgba(250,146,48,0.2);border-radius:8px;padding:0.75rem 1rem;font-size:0.8rem;color:var(--orange)}
+.lc-badge strong{color:var(--text)}
+
+/* PROJECTS */
+.projects-bento{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:auto;gap:1rem}
+.proj-card{background:var(--card);border:0.5px solid var(--border2);border-radius:16px;padding:1.75rem;display:flex;flex-direction:column;transition:all 0.3s;position:relative;overflow:hidden;text-decoration:none;color:var(--text)}
+.proj-card.featured{grid-column:span 2}
+.proj-card::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,var(--cyan),transparent);opacity:0;transition:opacity 0.3s}
+.proj-card:hover{transform:translateY(-4px);border-color:rgba(34,211,238,0.25);box-shadow:0 20px 40px rgba(0,0,0,0.4)}
+.proj-card:hover::before{opacity:1}
+.proj-emoji{font-size:2rem;margin-bottom:1rem}
+.proj-badge{display:inline-flex;margin-bottom:0.75rem}
+.proj-badge span{font-size:0.65rem;font-family:'Space Mono',monospace;padding:0.2rem 0.6rem;border-radius:4px;letter-spacing:0.08em;text-transform:uppercase}
+.badge-ai{background:rgba(34,211,238,0.1);border:0.5px solid rgba(34,211,238,0.25);color:var(--cyan)}
+.badge-ml{background:rgba(167,139,250,0.1);border:0.5px solid rgba(167,139,250,0.25);color:var(--purple)}
+.badge-cv{background:rgba(74,222,128,0.1);border:0.5px solid rgba(74,222,128,0.25);color:var(--green)}
+.badge-data{background:rgba(251,146,60,0.1);border:0.5px solid rgba(251,146,60,0.25);color:var(--orange)}
+.badge-gen{background:rgba(244,114,182,0.1);border:0.5px solid rgba(244,114,182,0.25);color:var(--pink)}
+.proj-title{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:600;margin-bottom:0.5rem;line-height:1.3}
+.proj-card.featured .proj-title{font-size:1.2rem}
+.proj-desc{font-size:0.82rem;color:var(--muted2);flex:1;margin-bottom:1rem;line-height:1.6}
+.proj-stack{display:flex;flex-wrap:wrap;gap:0.35rem}
+.proj-tech{font-size:0.65rem;font-family:'Space Mono',monospace;padding:0.18rem 0.5rem;background:rgba(30,41,59,0.9);border:0.5px solid var(--border2);border-radius:4px;color:var(--muted)}
+.proj-link{font-size:0.75rem;font-family:'Space Mono',monospace;color:var(--cyan);text-decoration:none;margin-top:0.75rem;display:inline-flex;align-items:center;gap:0.3rem;opacity:0;transition:opacity 0.2s}
+.proj-link::after{content:'→'}
+.proj-card:hover .proj-link{opacity:1}
+
+/* EXPERIENCE */
+.exp-timeline{position:relative;padding-left:2rem}
+.exp-timeline::before{content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:linear-gradient(180deg,var(--cyan),var(--purple),transparent)}
+.exp-item{position:relative;padding-bottom:3rem}
+.exp-item::before{content:'';position:absolute;left:-2rem;top:0.4rem;width:9px;height:9px;border-radius:50%;background:var(--cyan);border:2px solid var(--bg);box-shadow:0 0 10px var(--cyan)}
+.exp-date{font-family:'Space Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.08em;margin-bottom:0.5rem}
+.exp-role{font-family:'Space Grotesk',sans-serif;font-size:1.1rem;font-weight:600;margin-bottom:0.2rem}
+.exp-co{color:var(--cyan);font-size:0.9rem;margin-bottom:0.75rem}
+.exp-ul{list-style:none;padding:0}
+.exp-ul li{font-size:0.875rem;color:var(--muted2);padding:0.2rem 0 0.2rem 1.1rem;position:relative}
+.exp-ul li::before{content:'▸';position:absolute;left:0;color:var(--cyan);font-size:0.7rem;top:0.35rem}
+
+/* ACHIEVEMENTS */
+.ach-bento{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:1rem}
+.ach-card{background:var(--card);border:0.5px solid var(--border2);border-radius:14px;padding:1.5rem;transition:all 0.3s}
+.ach-card:hover{border-color:rgba(167,139,250,0.3);box-shadow:var(--glow-purple);transform:translateY(-2px)}
+.ach-rank{font-size:2rem;margin-bottom:0.75rem}
+.ach-title{font-family:'Space Grotesk',sans-serif;font-size:0.9rem;font-weight:600;margin-bottom:0.4rem}
+.ach-body{font-size:0.8rem;color:var(--muted2)}
+.ach-pill{display:inline-block;margin-top:0.75rem;font-size:0.65rem;font-family:'Space Mono',monospace;padding:0.2rem 0.6rem;border-radius:100px;background:rgba(74,222,128,0.1);border:0.5px solid rgba(74,222,128,0.2);color:var(--green);letter-spacing:0.08em}
+
+/* EDUCATION */
+.edu-cards{display:flex;flex-direction:column;gap:0.75rem}
+.edu-card{background:var(--card);border:0.5px solid var(--border2);border-radius:12px;padding:1.25rem 1.5rem;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:1rem;transition:border-color 0.3s}
+.edu-card:hover{border-color:rgba(34,211,238,0.2)}
+.edu-deg{font-family:'Space Grotesk',sans-serif;font-size:0.95rem;font-weight:600}
+.edu-inst{font-size:0.8rem;color:var(--muted2);margin-top:0.2rem}
+.edu-score{font-family:'Space Mono',monospace;font-size:1.1rem;color:var(--cyan);font-weight:700;text-align:right}
+.edu-yr{font-size:0.72rem;color:var(--muted);margin-top:0.2rem;text-align:right}
+.cert-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0.75rem;margin-top:1.5rem}
+.cert-card{background:var(--card);border:0.5px solid var(--border2);border-radius:10px;padding:1rem;display:flex;align-items:center;gap:0.75rem;transition:border-color 0.2s}
+.cert-card:hover{border-color:rgba(167,139,250,0.3)}
+.cert-dot{width:8px;height:8px;border-radius:50%;background:var(--purple);flex-shrink:0;box-shadow:0 0 8px var(--purple)}
+.cert-n{font-size:0.82rem;font-weight:500}
+.cert-by{font-size:0.72rem;color:var(--muted);margin-top:0.15rem}
+
+/* CONTACT */
+#contact{text-align:center}
+.contact-box{background:var(--card);border:0.5px solid var(--border);border-radius:20px;padding:4rem 2rem;max-width:650px;margin:0 auto;position:relative;overflow:hidden}
+.contact-box::before{content:'';position:absolute;inset:-1px;border-radius:20px;background:linear-gradient(135deg,rgba(34,211,238,0.15),transparent,rgba(167,139,250,0.15));z-index:-1}
+.contact-box h3{font-family:'Space Grotesk',sans-serif;font-size:1rem;font-weight:400;color:var(--muted2);margin-bottom:0.5rem}
+.contact-email{font-family:'Space Grotesk',sans-serif;font-size:clamp(1.2rem,3vw,1.8rem);font-weight:700;color:var(--cyan);margin-bottom:2rem;word-break:break-all}
+.contact-links{display:flex;justify-content:center;gap:0.75rem;flex-wrap:wrap}
+.c-link{text-decoration:none;font-size:0.75rem;font-family:'Space Mono',monospace;color:var(--muted2);border:0.5px solid var(--border2);padding:0.5rem 1rem;border-radius:8px;display:flex;align-items:center;gap:0.4rem;transition:all 0.2s;background:var(--bg3)}
+.c-link:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 15px rgba(34,211,238,0.1)}
+.open-badge{display:inline-flex;align-items:center;gap:0.5rem;background:rgba(74,222,128,0.06);border:0.5px solid rgba(74,222,128,0.2);border-radius:100px;padding:0.4rem 1rem;font-size:0.72rem;font-family:'Space Mono',monospace;color:var(--green);margin-bottom:1.5rem}
+.open-badge::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);animation:pulse 2s infinite}
+
+/* FOOTER */
+footer{text-align:center;padding:2rem 3rem;border-top:0.5px solid rgba(148,163,184,0.07);font-family:'Space Mono',monospace;font-size:0.72rem;color:var(--muted);z-index:1;position:relative}
+
+/* SCROLL FADE */
+.reveal{opacity:0;transform:translateY(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal.in{opacity:1;transform:none}
+.reveal-l{opacity:0;transform:translateX(-30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-l.in{opacity:1;transform:none}
+.reveal-r{opacity:0;transform:translateX(30px);transition:opacity 0.7s ease,transform 0.7s ease}
+.reveal-r.in{opacity:1;transform:none}
+
+/* CURSOR GLOW */
+.cursor-glow{position:fixed;width:300px;height:300px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(34,211,238,0.04) 0%,transparent 70%);transform:translate(-50%,-50%);transition:0.1s}
+
+@media(max-width:900px){
+  nav{padding:1rem 1.5rem}.nav-links{display:none}
+  section{padding:3.5rem 1.5rem}.full-divider{margin:0 1.5rem}
+  .about-layout{grid-template-columns:1fr}
+  .projects-bento{grid-template-columns:1fr}.proj-card.featured{grid-column:span 1}
+  .lc-layout{grid-template-columns:1fr}
+  .github-live{grid-template-columns:1fr}
+  #hero{padding:5rem 1.5rem 3rem}
+}
+</style>
+</head>
+<body>
+
+<canvas id="matrix-canvas"></canvas>
+<div class="cursor-glow" id="cursorGlow"></div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">snehal<span>_mane</span>.ai</a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#github">github</a></li>
+    <li><a href="#leetcode">leetcode</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#experience">exp</a></li>
+    <li><a href="#contact">contact</a></li>
+  </ul>
+  <a class="nav-cta" href="mailto:snehalmane8604@gmail.com">hire_me()</a>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-status">● available_for_opportunities</div>
+  <h1 class="hero-name">
+    <span class="line1">Snehal</span>
+    <span class="line2">Mane.<span class="fill">Mane.</span></span>
+  </h1>
+  <p class="hero-sub">AI & Data Science engineer building <span class="hl">intelligent systems</span> that think, learn, and solve real-world problems.</p>
+  <div class="typewriter" id="typewriter"></div>
+  <div class="hero-actions">
+    <a href="#projects" class="btn-glow primary">view_projects() →</a>
+    <a href="#contact" class="btn-glow secondary">let's_talk()</a>
+  </div>
+  <div class="hero-socials">
+    <a class="social-pill" href="https://linkedin.com/in/snehalmane08" target="_blank">linkedin</a>
+    <a class="social-pill" href="https://github.com/SnehalMane008" target="_blank">github</a>
+    <a class="social-pill" href="https://leetcode.com/u/SnehalMane01" target="_blank">leetcode</a>
+    <a class="social-pill" href="mailto:snehalmane8604@gmail.com">email</a>
+  </div>
+  <!-- decorative grid -->
+  <svg class="hero-grid-lines" viewBox="0 0 400 300" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <defs><pattern id="g" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M 40 0 L 0 0 0 40" fill="none" stroke="#22d3ee" stroke-width="0.5"/></pattern></defs>
+    <rect width="400" height="300" fill="url(#g)"/>
+  </svg>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- ABOUT -->
+<section id="about">
+  <p class="sec-tag reveal">about me</p>
+  <h2 class="sec-h reveal">I build AI that <em>actually works</em></h2>
+  <div class="about-layout">
+    <div class="reveal-l">
+      <p class="about-p">I'm <strong>Snehal Mane</strong>, a BTech AI & DS student at <strong>AISSMS IOIT, Pune</strong> (CGPA: 9.25), obsessed with building systems that think. From RAG pipelines to computer vision surveillance, I turn research papers into running code.</p>
+      <p class="about-p">Currently interning at <a href="#">Noveracion Global</a> as a GenAI Engineer, where I build LLM-powered data pipelines and email automation at scale. Previously at <strong>Infosys Springboard 6.0</strong> building real-time AI monitoring systems.</p>
+      <p class="about-p">I believe the best AI isn't just technically impressive — it's <strong>responsible, scalable, and actually useful</strong>. National finalist at Navonmesh 2026 · Reliance Foundation Scholar · SSB AFSB cleared.</p>
+      <div class="tag-cloud">
+        <span class="tag c">LLMs</span><span class="tag c">RAG</span><span class="tag c">LangChain</span><span class="tag c">Prompt Eng.</span>
+        <span class="tag p">PyTorch</span><span class="tag p">Scikit-learn</span><span class="tag p">YOLO</span><span class="tag p">OpenCV</span>
+        <span class="tag g">Python</span><span class="tag g">Flask</span><span class="tag g">MongoDB</span><span class="tag g">SQL</span>
+        <span class="tag c">AI Agents</span><span class="tag p">Vector DBs</span><span class="tag g">Git</span>
+      </div>
+    </div>
+    <div class="stats-panel reveal-r">
+      <div class="s-card"><div class="s-num">9.25</div><div class="s-lbl">CGPA</div></div>
+      <div class="s-card"><div class="s-num">2+</div><div class="s-lbl">Internships</div></div>
+      <div class="s-card"><div class="s-num">12</div><div class="s-lbl">GitHub Repos</div></div>
+      <div class="s-card"><div class="s-num">50+</div><div class="s-lbl">LC Solved</div></div>
+      <div class="s-card"><div class="s-num" style="color:var(--purple)">5+</div><div class="s-lbl">Hackathons</div></div>
+      <div class="s-card"><div class="s-num" style="color:var(--green)">∞</div><div class="s-lbl">Curiosity</div></div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- SKILLS -->
+<section id="skills">
+  <p class="sec-tag reveal">tech stack</p>
+  <h2 class="sec-h reveal">Tools I use to <em>build the future</em></h2>
+  <div class="skills-layout">
+    <div class="sk-card reveal">
+      <div class="sk-head"><span class="sk-icon">⚡</span><span class="sk-title">Generative AI</span></div>
+      <div class="sk-chips">
+        <span class="sk-chip">LangChain</span><span class="sk-chip">RAG</span><span class="sk-chip">LLMs</span>
+        <span class="sk-chip">Prompt Engineering</span><span class="sk-chip">AI Agents</span>
+        <span class="sk-chip">Vector DBs</span><span class="sk-chip">HuggingFace</span>
+      </div>
+    </div>
+    <div class="sk-card reveal">
+      <div class="sk-head"><span class="sk-icon">🧠</span><span class="sk-title">ML & Computer Vision</span></div>
+      <div class="sk-chips">
+        <span class="sk-chip">PyTorch</span><span class="sk-chip">Scikit-learn</span><span class="sk-chip">YOLO</span>
+        <span class="sk-chip">OpenCV</span><span class="sk-chip">Deep Learning</span>
+        <span class="sk-chip">Pandas</span><span class="sk-chip">NumPy</span>
+      </div>
+    </div>
+    <div class="sk-card reveal">
+      <div class="sk-head"><span class="sk-icon">💻</span><span class="sk-title">Languages & Backend</span></div>
+      <div class="sk-chips">
+        <span class="sk-chip">Python</span><span class="sk-chip">C++</span><span class="sk-chip">C</span>
+        <span class="sk-chip">SQL</span><span class="sk-chip">Flask</span>
+        <span class="sk-chip">REST APIs</span><span class="sk-chip">MySQL</span>
+      </div>
+    </div>
+    <div class="sk-card reveal">
+      <div class="sk-head"><span class="sk-icon">🛠</span><span class="sk-title">Tools & Platforms</span></div>
+      <div class="sk-chips">
+        <span class="sk-chip">Git / GitHub</span><span class="sk-chip">MongoDB</span><span class="sk-chip">Tableau</span>
+        <span class="sk-chip">Power BI</span><span class="sk-chip">Jupyter</span>
+        <span class="sk-chip">VS Code</span><span class="sk-chip">Vercel</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- GITHUB LIVE -->
+<section id="github">
+  <p class="sec-tag reveal">// live data</p>
+  <h2 class="sec-h reveal">GitHub Activity — <em>Real-Time</em></h2>
+  <div class="github-live">
+    <div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:1rem">
+        <div class="gh-card reveal"><div class="gh-card-title">repositories</div><div class="gh-card-val" id="gh-repos">12</div><div class="gh-card-sub">public repos</div></div>
+        <div class="gh-card reveal"><div class="gh-card-title">followers</div><div class="gh-card-val" id="gh-followers" style="color:var(--green)">—</div><div class="gh-card-sub">on github</div></div>
+        <div class="gh-card reveal"><div class="gh-card-title">account</div><div class="gh-card-val" style="font-size:1.1rem;color:var(--cyan)">SnehalMane008</div><div class="gh-card-sub">github handle</div></div>
+        <div class="gh-card reveal"><div class="gh-card-title">stars earned</div><div class="gh-card-val" id="gh-stars" style="color:var(--orange)">—</div><div class="gh-card-sub">across repos</div></div>
+      </div>
+    </div>
+    <div class="gh-imgs reveal-r">
+      <img src="https://github-readme-streak-stats.herokuapp.com/?user=SnehalMane008&theme=tokyonight&hide_border=true&background=0a0f1e&ring=22d3ee&fire=a78bfa&currStreakLabel=22d3ee&sideLabels=94a3b8&dates=64748b" alt="GitHub Streak" loading="lazy"/>
+      <img src="https://github-readme-stats.vercel.app/api?username=SnehalMane008&show_icons=true&theme=tokyonight&hide_border=true&bg_color=0a0f1e&icon_color=22d3ee&title_color=a78bfa&text_color=94a3b8" alt="GitHub Stats" loading="lazy"/>
+    </div>
+  </div>
+
+  <p class="sec-tag reveal" style="margin-top:2rem">popular repos</p>
+  <div class="repo-grid">
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/KrushiMitra" target="_blank">
+      <div class="repo-name">KrushiMitra</div>
+      <div class="repo-desc">Smart Agristore Management System — AI-powered platform for agricultural product management and recommendations</div>
+      <div class="repo-lang"><span class="lang-dot html"></span> HTML / AI</div>
+    </a>
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/Smart_Crop_Recommendation_System" target="_blank">
+      <div class="repo-name">Smart Crop Recommendation</div>
+      <div class="repo-desc">AI-powered crop recommendation engine using ML models to suggest optimal crops based on soil and climate data</div>
+      <div class="repo-lang"><span class="lang-dot html"></span> HTML / ML</div>
+    </a>
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/AI-Powered-Mental-Health-Assistent" target="_blank">
+      <div class="repo-name">AI Mental Health Assistant</div>
+      <div class="repo-desc">Conversational AI assistant for mental health support using NLP and empathetic response generation</div>
+      <div class="repo-lang"><span class="lang-dot py"></span> Python / GenAI</div>
+    </a>
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/Google_Maps_Business_Scraper" target="_blank">
+      <div class="repo-name">Google Maps Scraper</div>
+      <div class="repo-desc">One-click business lead extractor from Google Maps — exports emails, phones, URLs to CSV/Excel</div>
+      <div class="repo-lang"><span class="lang-dot py"></span> Python / Automation</div>
+    </a>
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/Park_Surveillance" target="_blank">
+      <div class="repo-name">Park Surveillance System</div>
+      <div class="repo-desc">Real-time YOLO-based intelligent video surveillance with zone-aware activity recognition and AI alert reasoning</div>
+      <div class="repo-lang"><span class="lang-dot py"></span> Python / CV</div>
+    </a>
+    <a class="repo-card reveal" href="https://github.com/SnehalMane008/AI_Fashion_Stylist" target="_blank">
+      <div class="repo-name">AI Fashion Stylist</div>
+      <div class="repo-desc">GenAI-powered personal fashion advisor that recommends outfits based on preferences, occasion, and trends</div>
+      <div class="repo-lang"><span class="lang-dot py"></span> Python / GenAI</div>
+    </a>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- LEETCODE -->
+<section id="leetcode">
+  <p class="sec-tag reveal">// competitive coding</p>
+  <h2 class="sec-h reveal">LeetCode — <em>Problem Solver</em></h2>
+  <div class="lc-layout">
+    <div class="reveal-l">
+      <div class="lc-stat-grid">
+        <div class="lc-stat"><div class="lc-stat-n easy-c">43</div><div class="lc-stat-l">C++ Solved</div></div>
+        <div class="lc-stat"><div class="lc-stat-n med-c">7</div><div class="lc-stat-l">MySQL Solved</div></div>
+        <div class="lc-stat"><div class="lc-stat-n" style="color:var(--cyan)">50+</div><div class="lc-stat-l">Total</div></div>
+      </div>
+      <div class="lc-badge reveal">
+        <span>🏅</span>
+        <span>Rank <strong>2,775,486</strong> globally · actively climbing</span>
+      </div>
+    </div>
+    <div class="reveal-r">
+      <p style="font-size:0.75rem;font-family:'Space Mono',monospace;color:var(--muted);margin-bottom:1rem;letter-spacing:0.05em;text-transform:uppercase">skill coverage</p>
+      <div class="skill-bars">
+        <div class="skill-bar-item"><span class="skill-bar-label">Array</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:75%"></div></div><span class="skill-bar-count">30</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Backtracking</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:40%"></div></div><span class="skill-bar-count">8</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Binary Search</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:40%"></div></div><span class="skill-bar-count">8</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Two Pointers</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:33%"></div></div><span class="skill-bar-count">13</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Dynamic Prog.</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:25%"></div></div><span class="skill-bar-count">4</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Database</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:35%"></div></div><span class="skill-bar-count">7</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Hash Table</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:30%"></div></div><span class="skill-bar-count">6</span></div>
+        <div class="skill-bar-item"><span class="skill-bar-label">Divide & Conquer</span><div class="skill-bar-track"><div class="skill-bar-fill" style="width:20%"></div></div><span class="skill-bar-count">3</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <p class="sec-tag reveal">// what i've shipped</p>
+  <h2 class="sec-h reveal">Projects that <em>actually ship</em></h2>
+  <div class="projects-bento">
+
+    <a class="proj-card featured reveal" href="https://github.com/SnehalMane008/Park_Surveillance" target="_blank">
+      <div class="proj-emoji">🎥</div>
+      <div class="proj-badge"><span class="badge-cv">Computer Vision</span></div>
+      <div class="proj-title">AI-Powered Park Surveillance System</div>
+      <div class="proj-desc">Real-time intelligent video surveillance platform. YOLO-based zone-aware activity recognition with structured AI reasoning layer that auto-flags unauthorized behavior. Built GenAI-ready architecture for future LLM alert summarization.</div>
+      <div class="proj-stack">
+        <span class="proj-tech">Python</span><span class="proj-tech">YOLO</span><span class="proj-tech">PyTorch</span><span class="proj-tech">OpenCV</span><span class="proj-tech">Flask</span><span class="proj-tech">JSON/YAML</span>
+      </div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card reveal" href="https://github.com/SnehalMane008/AI-Powered-Mental-Health-Assistent" target="_blank">
+      <div class="proj-emoji">🧘</div>
+      <div class="proj-badge"><span class="badge-gen">Generative AI</span></div>
+      <div class="proj-title">AI Mental Health Assistant</div>
+      <div class="proj-desc">Empathetic conversational AI for mental health support with NLP-powered response generation and context-awareness.</div>
+      <div class="proj-stack"><span class="proj-tech">Python</span><span class="proj-tech">LLM</span><span class="proj-tech">NLP</span><span class="proj-tech">Flask</span></div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card featured reveal" href="https://github.com/SnehalMane008/KrushiMitra" target="_blank">
+      <div class="proj-emoji">🌾</div>
+      <div class="proj-badge"><span class="badge-ml">AgriTech + ML</span></div>
+      <div class="proj-title">KrushiMitra — Smart Agristore Management</div>
+      <div class="proj-desc">AI-powered agristore platform combining crop recommendation, inventory management, and market analytics for Indian farmers. Uses ML models to provide personalized advice on crop selection, soil health, and yield optimization.</div>
+      <div class="proj-stack">
+        <span class="proj-tech">HTML</span><span class="proj-tech">Python</span><span class="proj-tech">ML</span><span class="proj-tech">Flask</span><span class="proj-tech">MongoDB</span>
+      </div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card reveal" href="https://github.com/SnehalMane008/Smart_Crop_Recommendation_System" target="_blank">
+      <div class="proj-emoji">🌱</div>
+      <div class="proj-badge"><span class="badge-ml">ML</span></div>
+      <div class="proj-title">Smart Crop Recommendation</div>
+      <div class="proj-desc">ML engine recommending optimal crops from soil & climate parameters using ensemble classification models.</div>
+      <div class="proj-stack"><span class="proj-tech">Scikit-learn</span><span class="proj-tech">Pandas</span><span class="proj-tech">HTML</span></div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card reveal" href="https://github.com/SnehalMane008/AI_Fashion_Stylist" target="_blank">
+      <div class="proj-emoji">👗</div>
+      <div class="proj-badge"><span class="badge-gen">GenAI</span></div>
+      <div class="proj-title">AI Fashion Stylist</div>
+      <div class="proj-desc">GenAI personal stylist that generates outfit recommendations based on occasion, weather, and personal style.</div>
+      <div class="proj-stack"><span class="proj-tech">Python</span><span class="proj-tech">LLM</span><span class="proj-tech">Prompt Eng.</span></div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card reveal" href="https://github.com/SnehalMane008/Google_Maps_Business_Scraper" target="_blank">
+      <div class="proj-emoji">🗺️</div>
+      <div class="proj-badge"><span class="badge-data">Automation</span></div>
+      <div class="proj-title">Google Maps Business Scraper</div>
+      <div class="proj-desc">One-click lead generation tool extracting business emails, phones, and URLs from Google Maps with CSV/Excel export.</div>
+      <div class="proj-stack"><span class="proj-tech">Python</span><span class="proj-tech">Selenium</span><span class="proj-tech">CSV</span></div>
+      <span class="proj-link">View on GitHub</span>
+    </a>
+
+    <a class="proj-card reveal" href="#" style="border-style:dashed">
+      <div class="proj-emoji">📊</div>
+      <div class="proj-badge"><span class="badge-ai">AI + EdTech</span></div>
+      <div class="proj-title">EduSuraksha — Student Risk Analytics</div>
+      <div class="proj-desc">Real-time at-risk student detection platform with ML-based classification, REST API integration, and GenAI alert summaries.</div>
+      <div class="proj-stack"><span class="proj-tech">Scikit-learn</span><span class="proj-tech">Pandas</span><span class="proj-tech">Flask</span><span class="proj-tech">REST APIs</span></div>
+    </a>
+
+    <a class="proj-card reveal" href="#" style="border-style:dashed">
+      <div class="proj-emoji">📧</div>
+      <div class="proj-badge"><span class="badge-gen">GenAI · Internship</span></div>
+      <div class="proj-title">GenAI Email Automation</div>
+      <div class="proj-desc">LLM-powered personalized email system built at Noveracion Global — intelligent client communication at scale with context-aware generation.</div>
+      <div class="proj-stack"><span class="proj-tech">LangChain</span><span class="proj-tech">Python</span><span class="proj-tech">LLM</span><span class="proj-tech">Pipelines</span></div>
+    </a>
+
+    <a class="proj-card reveal" href="#" style="border-style:dashed">
+      <div class="proj-emoji">📡</div>
+      <div class="proj-badge"><span class="badge-ai">AI · Infosys</span></div>
+      <div class="proj-title">Real-Time AI Monitoring System</div>
+      <div class="proj-desc">Deep learning-powered real-time monitoring system with automated reasoning engine, built during Infosys Springboard 6.0 internship.</div>
+      <div class="proj-stack"><span class="proj-tech">Python</span><span class="proj-tech">Deep Learning</span><span class="proj-tech">PyTorch</span></div>
+    </a>
+
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <p class="sec-tag reveal">// career timeline</p>
+  <h2 class="sec-h reveal">Where I've <em>shipped things</em></h2>
+  <div class="exp-timeline">
+    <div class="exp-item reveal">
+      <div class="exp-date">MAR 2025 – MAR 2026</div>
+      <div class="exp-role">GenAI Intern</div>
+      <div class="exp-co">Noveracion Global Pvt Ltd</div>
+      <ul class="exp-ul">
+        <li>Built scalable data pipelines processing large datasets to power LLM-based insights at production scale</li>
+        <li>Developed GenAI email automation system for personalized client communication — improved team efficiency significantly</li>
+        <li>Worked with vector databases, RAG architectures, and prompt engineering for business-specific LLM fine-tuning</li>
+      </ul>
+    </div>
+    <div class="exp-item reveal">
+      <div class="exp-date">DEC 2025 – JAN 2026</div>
+      <div class="exp-role">AI Intern</div>
+      <div class="exp-co">Infosys Springboard 6.0</div>
+      <ul class="exp-ul">
+        <li>Developed AI/ML solutions for real-time system monitoring using Python and deep learning architectures</li>
+        <li>Built intelligent automated reasoning systems with scalable, production-ready architecture</li>
+        <li>Collaborated on cross-functional AI teams following enterprise engineering best practices</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- ACHIEVEMENTS -->
+<section id="achievements">
+  <p class="sec-tag reveal">// recognition</p>
+  <h2 class="sec-h reveal">Built. Competed. <em>Won.</em></h2>
+  <div class="ach-bento">
+    <div class="ach-card reveal">
+      <div class="ach-rank">🏆</div>
+      <div class="ach-title">National Finalist — Navonmesh 2026</div>
+      <div class="ach-body">Selected as national finalist from thousands of student teams competing across India in 2026.</div>
+      <span class="ach-pill">national · 2026</span>
+    </div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">🚀</div>
+      <div class="ach-title">Smart India Hackathon (SIH)</div>
+      <div class="ach-body">Competed in India's largest hackathon, building government-focused tech solutions for real bureaucratic problems.</div>
+      <span class="ach-pill">national</span>
+    </div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">🛰️</div>
+      <div class="ach-title">Bhartiya Antariksha Hackathon</div>
+      <div class="ach-body">Participated in ISRO's national-level space technology hackathon — space + AI problem solving.</div>
+      <span class="ach-pill">ISRO · national</span>
+    </div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">🎖️</div>
+      <div class="ach-title">Selection Board — AFSB Dehradun</div>
+      <div class="ach-body">Cleared the Air Force Selection Board screening, demonstrating leadership, aptitude, and psychological fitness.</div>
+      <span class="ach-pill">defence</span>
+    </div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">🌟</div>
+      <div class="ach-title">Reliance Foundation Scholar</div>
+      <div class="ach-body">Awarded a prestigious national merit-based scholarship by the Reliance Foundation — Batch 2023.</div>
+      <span class="ach-pill">scholarship · 2023</span>
+    </div>
+    <div class="ach-card reveal">
+      <div class="ach-rank">🏅</div>
+      <div class="ach-title">Oracle GenAI Professional</div>
+      <div class="ach-body">Certified Oracle GenAI Professional 2025 through Oracle Cloud Infrastructure — validated AI engineering skills.</div>
+      <span class="ach-pill">certification · 2025</span>
+    </div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- EDUCATION -->
+<section id="education">
+  <p class="sec-tag reveal">// academic background</p>
+  <h2 class="sec-h reveal">Education & <em>Certifications</em></h2>
+  <div class="edu-cards">
+    <div class="edu-card reveal">
+      <div><div class="edu-deg">BTech — AI & Data Science</div><div class="edu-inst">AISSMS Institute of Information Technology, Pune</div></div>
+      <div><div class="edu-score">9.25 CGPA</div><div class="edu-yr">Expected 2027</div></div>
+    </div>
+    <div class="edu-card reveal">
+      <div><div class="edu-deg">HSC — Science Stream (CBSE)</div><div class="edu-inst">Kendriya Vidyalaya, Pune</div></div>
+      <div><div class="edu-score">94%</div><div class="edu-yr">2020 – 2022</div></div>
+    </div>
+    <div class="edu-card reveal">
+      <div><div class="edu-deg">SSC (CBSE)</div><div class="edu-inst">Kendriya Vidyalaya, Pune</div></div>
+      <div><div class="edu-score">96%</div><div class="edu-yr">2020</div></div>
+    </div>
+  </div>
+  <div class="cert-grid">
+    <div class="cert-card reveal"><div class="cert-dot"></div><div><div class="cert-n">Oracle GenAI Professional 2025</div><div class="cert-by">Oracle Cloud Infrastructure</div></div></div>
+    <div class="cert-card reveal"><div class="cert-dot" style="background:var(--orange);box-shadow:0 0 8px var(--orange)"></div><div><div class="cert-n">Full-Stack Web Dev (MERN)</div><div class="cert-by">Profound Edutech Pvt Ltd</div></div></div>
+    <div class="cert-card reveal"><div class="cert-dot" style="background:var(--green);box-shadow:0 0 8px var(--green)"></div><div><div class="cert-n">Python Training Program</div><div class="cert-by">AI Adventures</div></div></div>
+  </div>
+</section>
+
+<hr class="full-divider"/>
+
+<!-- CONTACT -->
+<section id="contact">
+  <p class="sec-tag reveal" style="justify-content:center">// let's connect</p>
+  <h2 class="sec-h reveal" style="text-align:center">Ready to build <em>something amazing?</em></h2>
+  <div class="contact-box reveal">
+    <div class="open-badge">● open to opportunities — internships · projects · collabs</div>
+    <div class="contact-email">snehalmane8604@gmail.com</div>
+    <p style="color:var(--muted2);font-size:0.875rem;margin-bottom:2rem">AI Engineer · GenAI Developer · ML Practitioner · Pune, India</p>
+    <div class="contact-links">
+      <a class="c-link" href="mailto:snehalmane8604@gmail.com">✉ email</a>
+      <a class="c-link" href="https://linkedin.com/in/snehalmane08" target="_blank">in linkedin</a>
+      <a class="c-link" href="https://github.com/SnehalMane008" target="_blank">⌥ github</a>
+      <a class="c-link" href="https://leetcode.com/u/SnehalMane01" target="_blank">⚡ leetcode</a>
+      <a class="c-link" href="tel:+919146804471">📞 +91 9146804471</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>snehal_mane.ai · built with ♥ in Pune · © 2026</p>
+  <p style="margin-top:0.3rem;opacity:0.5">"from ideas to impact."</p>
+</footer>
+
+<script>
+// Matrix rain
+const canvas=document.getElementById('matrix-canvas');
+const ctx=canvas.getContext('2d');
+canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+window.addEventListener('resize',()=>{canvas.width=window.innerWidth;canvas.height=window.innerHeight;});
+const chars='01アイウエオカキクケコABCDEFGHIJKLMNOPQRSTUVWXYZ∑∆∇∂∫';
+const cols=Math.floor(canvas.width/18);
+const drops=Array(cols).fill(1);
+function drawMatrix(){
+  ctx.fillStyle='rgba(3,7,18,0.05)';ctx.fillRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle='#22d3ee';ctx.font='14px Space Mono,monospace';
+  for(let i=0;i<drops.length;i++){
+    const c=chars[Math.floor(Math.random()*chars.length)];
+    ctx.fillStyle=`rgba(34,211,238,${Math.random()*0.5+0.1})`;
+    ctx.fillText(c,i*18,drops[i]*18);
+    if(drops[i]*18>canvas.height&&Math.random()>0.975)drops[i]=0;
+    drops[i]++;
+  }
+}
+setInterval(drawMatrix,60);
+
+// Cursor glow
+const glow=document.getElementById('cursorGlow');
+document.addEventListener('mousemove',e=>{glow.style.left=e.clientX+'px';glow.style.top=e.clientY+'px';});
+
+// Typewriter
+const lines=['LLM Engineer & RAG Architect','GenAI Developer @ Noveracion','Computer Vision Engineer','AI & DS @ AISSMS IOIT','Building AI that actually ships'];
+let li=0,ci=0,del=false;
+const tw=document.getElementById('typewriter');
+function type(){
+  if(!del){
+    tw.textContent=lines[li].slice(0,ci+1);ci++;
+    if(ci===lines[li].length){del=true;setTimeout(type,1800);return;}
+  }else{
+    tw.textContent=lines[li].slice(0,ci-1);ci--;
+    if(ci===0){del=false;li=(li+1)%lines.length;}
+  }
+  setTimeout(type,del?40:80);
+}
+type();
+
+// Scroll reveal
+const obs=new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting)e.target.classList.add('in');});},{threshold:0.1});
+document.querySelectorAll('.reveal,.reveal-l,.reveal-r').forEach(el=>obs.observe(el));
+
+// Fetch GitHub real data
+async function loadGitHub(){
+  try{
+    const r=await fetch('https://api.github.com/users/SnehalMane008');
+    const d=await r.json();
+    if(d.public_repos!=null)document.getElementById('gh-repos').textContent=d.public_repos;
+    if(d.followers!=null)document.getElementById('gh-followers').textContent=d.followers;
+  }catch(e){}
+  try{
+    const r=await fetch('https://api.github.com/users/SnehalMane008/repos?per_page=100');
+    const repos=await r.json();
+    if(Array.isArray(repos)){
+      const stars=repos.reduce((a,r)=>a+(r.stargazers_count||0),0);
+      document.getElementById('gh-stars').textContent=stars;
+    }
+  }catch(e){}
+}
+loadGitHub();
+</script>
+</body>
+</html>
